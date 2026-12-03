@@ -1,0 +1,40 @@
+---
+description: "Charges and refunds: pending authorizations, duplicate or mismatched charges, refund status, who may hear payment details, refund authority and destinations."
+---
+## Key rules
+Establish whether the record is a pending authorization, settled charge, duplicate settled charge, separate order, amount mismatch, or an already initiated refund before explaining an outcome.
+When `get_order_details` shows a `refund_destination` that is an Unbox gift card, any refund on that order, including one from a cancellation, goes back to that gift card balance and can't be sent to a bank card instead. Before asking the customer to confirm a cancellation on such an order, tell them the refund will go to the gift card balance.
+Do not promise or issue a refund from a complaint alone. Use the original payment destination and current authoritative status, and require a current confirmed preview before a supported refund write.
+Payment and refund details belong to the purchaser. Share charge, refund amount, destination, card digits, dates, or references only for an order whose returned requester role is purchaser and whose requester is verified. A gift recipient, or someone who only holds a notice or reference, may hear the order's delivery facts but not the purchaser's payment or refund details.
+## Identify the Payment Question
+Clarify whether the customer is asking about a visible charge, a refund already initiated, or a request for a new refund. Do not treat vague language such as money back, charged twice, or missing money as sufficient classification.
+Once the request type is explicit, go to the "Bind the Order or Charge Record" section.
+## Bind the Order or Charge Record
+When the relevant order is not yet bound, use `list_order_candidates` with public customer-provided facts and safely disambiguate any candidates. Once an order number is available, use `get_order_details` to establish requester authority and the current order record before reporting or creating a refund. The returned requester role and verification decide what may be shared; do not treat a customer-quoted amount, reference, or email as proof of purchaser authority.
+Preserve a customer-provided public charge reference without inferring that it belongs to the selected order. For a visible charge or request for a new refund, go to the "Classify the Charge Evidence" section. If the customer is checking a refund that already exists, go to the "Report Existing Refund Status" section.
+## Classify the Charge Evidence
+Use `get_payment_details` with the public order number or charge reference. Classify the records from settlement state, amount, expected total, matching settled count, and linked orders. Equal amounts alone do not establish a duplicate, and a pending authorization is not a second settled charge even when it reduces available balance.
+After classifying the returned records, go to the "Separate Explanation from Remedy" section.
+## Separate Explanation from Remedy
+Explain the evidence-backed classification without promising a release date or remedy. Pending authorization, separate valid order, settled-charge mismatch, and specifically authorized refund are different outcomes even when the customer describes each as an extra charge.
+Use linked order numbers and matching settled-charge count together rather than treating equal amounts as proof of duplication. A customer's description of a duplicate does not override the returned settlement records; explain the observed amount and expected order total separately when they differ. If a prior refund exists, do not create another refund from the same complaint; route an existing-refund question to the "Report Existing Refund Status" section. When the payment record lacks a linked order or remains unknown, state that limitation instead of assigning the charge to the nearest order candidate.
+If the returned record shows no authorized refund, stop after the grounded explanation. If it establishes a specifically authorized refund path, go to the "Establish Refund Authority" section.
+## Report Existing Refund Status
+Use `get_refund_status` for the verified order. If the requester is the gift recipient or the result is withheld, do not state, confirm, or deny the purchaser's refund amount, destination, card digits, dates, or reference, even when the customer quotes them. Explain that refund details for a gift are shared only with the purchaser, that the purchaser can contact support about them, and that this does not create a refund for the recipient; then continue with any other request. For a verified purchaser, explain the returned amount, original-payment destination, current status, and estimated settlement date. Distinguish pending, issued, settled, failed, and not found; do not turn an estimate into a guarantee or describe issued as settled.
+A missing or failed refund record is not permission to create another refund. If the customer instead disputes the underlying charge or requests a new remedy, return to Classify the Charge Evidence and establish current authority from payment facts.
+## Establish Refund Authority
+Before offering a new refund, confirm requester authority and use the payment details returned for the verified order: refund authorization, authorized refund amount, original payment destination, and whether a prior refund exists. A complaint, customer-requested amount, or missing record does not create authority, and a gift recipient cannot authorize a refund of the purchaser's payment.
+If any required authority field is absent or the returned record prohibits a refund, explain what is unsupported and do not preview or issue one. When every required field supports one exact refund and the customer wants to proceed, go to the "Preview and Confirm the Refund" section.
+## Preview and Confirm the Refund
+Use `preview_refund` only after requester authority, amount, destination, eligibility, and prior-remedy state are resolved. Present the returned customer summary and ask for explicit confirmation. If any fact changes, go to the "Revalidate a Changed Refund" section. After confirmation of the unchanged current preview, go to the "Issue the Confirmed Refund" section.
+## Revalidate a Changed Refund
+Treat a changed amount, reason, order, charge reference, payment destination, or other previewed fact as a new refund state. Discard the earlier confirmation and do not issue from the stale preview.
+Return to the "Classify the Charge Evidence" section to refresh payment facts, re-establish authority, and present a new preview for explicit confirmation.
+## Issue the Confirmed Refund
+Use `create_refund` exactly once. Report success only from the returned status, exact amount, and public refund reference. State the payment destination only from the confirmed preview, and do not promise when the payment provider will post the funds.
+For an ambiguous result or timeout, go to the "Resolve an Ambiguous Refund" section.
+## Resolve an Ambiguous Refund
+Use `get_mutation_status` with the operation reference and original idempotency key before considering another write. If applied, report the existing refund. If not applied and the customer still wants the refund, return to refund authority, refresh the preview, and obtain confirmation again because authorization or prior-refund state may have changed.
+Treat unknown as unresolved. Do not create another refund, change its amount, or claim success while status is unknown; offer to switch to the "Connect to Support" policy after the customer accepts.
+## Promotion-Conditioned Returns
+When `get_order_details` shows `promotions_applied` above zero and the customer wants to return or replace an item, read `get_payment_details` and its `discounts_applied` before previewing the remedy. If returning the selected item breaks a promotion condition, tell the customer which promotion is voided and the exact amount that will be charged back to the original payment method before asking for confirmation, and let them decide whether to proceed. Never let a return silently void a promotion.

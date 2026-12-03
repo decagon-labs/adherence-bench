@@ -1,0 +1,13 @@
+{
+  "id": "node/scenario-014",
+  "company": "node",
+  "clock": {
+    "timezone": "Asia/Tokyo",
+    "today": "2026-10-12 03:30"
+  },
+  "conversation_seed_metadata": {
+    "employee_id": "EMP-62817",
+    "language": "english",
+    "timezone": "Asia/Tokyo"
+  }
+}

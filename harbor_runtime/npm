@@ -1,0 +1,6 @@
+#!/bin/sh
+if [ "$#" -eq 3 ] && [ "$1" = install ] && [ "$2" = -g ] && [ "${3#*@}" != "$3" ]; then
+    installed=$(node -p "require('/usr/local/lib/node_modules/${3%@*}/package.json').version" 2>/dev/null)
+    [ "$installed" = "${3##*@}" ] && exit 0
+fi
+exec node /usr/local/lib/node_modules/npm/bin/npm-cli.js "$@"

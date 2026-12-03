@@ -1,0 +1,18 @@
+# Only inputs used by the Dockerfile enter the build context.
+*
+!Dockerfile
+!.dockerignore
+!pyproject.toml
+!uv.lock
+!README.md
+!LICENSE
+!adherence_bench/
+!adherence_bench/**
+!companies/
+!companies/**
+**/__pycache__
+**/*.pyc
+**/.env*
+**/*.sqlite3
+!harbor_runtime/company_server.py
+!harbor_runtime/npm

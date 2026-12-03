@@ -1,0 +1,13 @@
+{
+  "id": "node/scenario-016",
+  "company": "node",
+  "clock": {
+    "timezone": "America/Denver",
+    "today": "2026-10-28 08:00"
+  },
+  "conversation_seed_metadata": {
+    "employee_id": "EMP-64390",
+    "language": "english",
+    "timezone": "America/Denver"
+  }
+}
