@@ -37,8 +37,7 @@ Run the release from Harbor Hub using its matching tag or revision (replace
 `v1.0.0` if needed):
 
 ```bash
-HUB_REV=v1.0.0
-PYTHONPATH=$PWD harbor run -c harbor.yaml -d "decagon-labs/adherence-bench@$HUB_REV"
+PYTHONPATH=$PWD harbor run -c harbor.yaml -d "decagon-labs/adherence-bench"
 ```
 
 Or run the 100 tasks from the checkout, with no Hub dataset download:
