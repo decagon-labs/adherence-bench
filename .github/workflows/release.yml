@@ -1,0 +1,24 @@
+name: Release to Harbor Hub
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      HARBOR: uvx --from harbor==0.24.0 harbor
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - name: Fail if dataset.toml is stale
+        run: $HARBOR dataset add tasks/*/* && git diff --exit-code dataset.toml
+      - name: Publish privately
+        run: $HARBOR publish tasks/* . --private
+        env:
+          HARBOR_API_KEY: ${{ secrets.HARBOR_API_KEY }}
