@@ -18,7 +18,7 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
       - name: Fail if dataset.toml is stale
         run: $HARBOR dataset add tasks/*/* && git diff --exit-code dataset.toml
-      - name: Publish privately
+      - name: Publish publicly
         run: $HARBOR publish tasks/* . --public
         env:
           HARBOR_API_KEY: ${{ secrets.HARBOR_API_KEY }}
